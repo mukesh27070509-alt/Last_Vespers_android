@@ -1,0 +1,225 @@
+{
+  "quantization_bits": {
+    "position": 12,
+    "uv": 10,
+    "normal": 8
+  },
+  "meshes": [
+    {
+      "source": "scanned_coffin.obj",
+      "lod1_quantized": "lod/scanned_coffin_lod1.obj",
+      "vertex_count": 208,
+      "original_bytes": 14371,
+      "quantized_bytes": 12450,
+      "ratio": 0.866,
+      "bounds_min": [
+        -0.5012,
+        -0.0027,
+        -1.0693
+      ],
+      "bounds_max": [
+        0.5022,
+        0.6069,
+        1.0737
+      ]
+    },
+    {
+      "source": "scanned_tree.obj",
+      "lod1_quantized": "lod/scanned_tree_lod1.obj",
+      "vertex_count": 392,
+      "original_bytes": 27327,
+      "quantized_bytes": 23704,
+      "ratio": 0.867,
+      "bounds_min": [
+        -1.7848,
+        -0.0088,
+        -1.9735
+      ],
+      "bounds_max": [
+        2.1013,
+        4.8846,
+        1.9508
+      ]
+    },
+    {
+      "source": "scanned_tree_leaves.obj",
+      "lod1_quantized": "lod/scanned_tree_leaves_lod1.obj",
+      "vertex_count": 48,
+      "original_bytes": 3209,
+      "quantized_bytes": 2768,
+      "ratio": 0.863,
+      "bounds_min": [
+        -2.268,
+        3.8644,
+        -2.3071
+      ],
+      "bounds_max": [
+        2.268,
+        6.2355,
+        1.7436
+      ]
+    },
+    {
+      "source": "scanned_cathedral_facade.obj",
+      "lod1_quantized": "lod/scanned_cathedral_facade_lod1.obj",
+      "vertex_count": 376,
+      "original_bytes": 26102,
+      "quantized_bytes": 22627,
+      "ratio": 0.867,
+      "bounds_min": [
+        -4.8457,
+        -0.0051,
+        -0.6087
+      ],
+      "bounds_max": [
+        4.8399,
+        8.3548,
+        1.0187
+      ]
+    },
+    {
+      "source": "scanned_grave.obj",
+      "lod1_quantized": "lod/scanned_grave_lod1.obj",
+      "vertex_count": 216,
+      "original_bytes": 14882,
+      "quantized_bytes": 12887,
+      "ratio": 0.866,
+      "bounds_min": [
+        -0.5669,
+        -0.0042,
+        -0.2961
+      ],
+      "bounds_max": [
+        0.5658,
+        2.0027,
+        0.2892
+      ]
+    },
+    {
+      "source": "scanned_person_statue.obj",
+      "lod1_quantized": "lod/scanned_person_statue_lod1.obj",
+      "vertex_count": 320,
+      "original_bytes": 22288,
+      "quantized_bytes": 19331,
+      "ratio": 0.867,
+      "bounds_min": [
+        -0.4173,
+        -0.003,
+        -0.4021
+      ],
+      "bounds_max": [
+        0.4173,
+        1.7995,
+        0.4025
+      ]
+    },
+    {
+      "source": "grave_cross.obj",
+      "lod1_quantized": "lod/grave_cross_lod1.obj",
+      "vertex_count": 72,
+      "original_bytes": 5783,
+      "quantized_bytes": 5226,
+      "ratio": 0.904,
+      "bounds_min": [
+        -0.425,
+        0.0,
+        -0.32
+      ],
+      "bounds_max": [
+        0.425,
+        1.3,
+        1.25
+      ]
+    },
+    {
+      "source": "stepped_tombstone.obj",
+      "lod1_quantized": "lod/stepped_tombstone_lod1.obj",
+      "vertex_count": 120,
+      "original_bytes": 9735,
+      "quantized_bytes": 8787,
+      "ratio": 0.903,
+      "bounds_min": [
+        -0.55,
+        0.0,
+        -0.55
+      ],
+      "bounds_max": [
+        0.55,
+        1.675,
+        1.55
+      ]
+    },
+    {
+      "source": "willow_tree.obj",
+      "lod1_quantized": "lod/willow_tree_lod1.obj",
+      "vertex_count": 284,
+      "original_bytes": 30606,
+      "quantized_bytes": 28369,
+      "ratio": 0.927,
+      "bounds_min": [
+        -1.8223,
+        0.0,
+        -2.1746
+      ],
+      "bounds_max": [
+        2.2696,
+        4.3512,
+        2.1141
+      ]
+    },
+    {
+      "source": "gothic_pillar.obj",
+      "lod1_quantized": "lod/gothic_pillar_lod1.obj",
+      "vertex_count": 100,
+      "original_bytes": 9356,
+      "quantized_bytes": 8565,
+      "ratio": 0.915,
+      "bounds_min": [
+        -0.575,
+        0.0,
+        -0.575
+      ],
+      "bounds_max": [
+        0.575,
+        5.05,
+        0.575
+      ]
+    },
+    {
+      "source": "pew.obj",
+      "lod1_quantized": "lod/pew_lod1.obj",
+      "vertex_count": 144,
+      "original_bytes": 11739,
+      "quantized_bytes": 10599,
+      "ratio": 0.903,
+      "bounds_min": [
+        -1.33,
+        0.0,
+        -0.31
+      ],
+      "bounds_max": [
+        1.33,
+        1.26,
+        0.45
+      ]
+    },
+    {
+      "source": "altar.obj",
+      "lod1_quantized": "lod/altar_lod1.obj",
+      "vertex_count": 234,
+      "original_bytes": 21216,
+      "quantized_bytes": 19354,
+      "ratio": 0.912,
+      "bounds_min": [
+        -2.1,
+        0.0,
+        -1.2
+      ],
+      "bounds_max": [
+        2.1,
+        2.795,
+        1.2
+      ]
+    }
+  ]
+}
