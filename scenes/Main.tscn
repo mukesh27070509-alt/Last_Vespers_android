@@ -1,0 +1,448 @@
+[gd_scene load_steps=19 format=2]
+
+[ext_resource path="res://scripts/MainController.gd" type="Script" id=1]
+[ext_resource path="res://scripts/WorldBuilder.gd" type="Script" id=2]
+[ext_resource path="res://scripts/Player.gd" type="Script" id=3]
+[ext_resource path="res://scripts/CutsceneManager.gd" type="Script" id=4]
+[ext_resource path="res://scripts/PuzzleUI.gd" type="Script" id=5]
+[ext_resource path="res://shaders/ps2_postprocess.gdshader" type="Shader" id=6]
+[ext_resource path="res://scripts/TouchControls.gd" type="Script" id=7]
+[ext_resource path="res://scripts/UnifiedSettings.gd" type="Script" id=8]
+[ext_resource path="res://scripts/SaveLoadUI.gd" type="Script" id=9]
+[ext_resource path="res://assets/fonts/title_font.tres" type="DynamicFont" id=10]
+[ext_resource path="res://assets/fonts/menu_font.tres" type="DynamicFont" id=11]
+[ext_resource path="res://scripts/ControlsSettings.gd" type="Script" id=12]
+
+[sub_resource type="CapsuleShape" id=1]
+radius = 0.38
+height = 1.1
+
+[sub_resource type="ShaderMaterial" id=2]
+shader = ExtResource( 6 )
+shader_param/color_depth = 64.0
+shader_param/pixel_size = 1.0
+shader_param/dither_amount = 0.0
+shader_param/vignette_strength = 0.45
+
+[sub_resource type="StyleBoxEmpty" id=4]
+
+[sub_resource type="StyleBoxFlat" id=5]
+bg_color = Color( 0.04, 0.03, 0.04, 0.45 )
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color( 0.68, 0.56, 0.34, 0.75 )
+
+[sub_resource type="StyleBoxEmpty" id=6]
+
+
+[sub_resource type="StyleBoxFlat" id=3]
+bg_color = Color( 0.05, 0.04, 0.07, 0.85 )
+border_width_bottom = 2
+border_color = Color( 0.55, 0.15, 0.18, 1 )
+
+[node name="Main" type="Node"]
+script = ExtResource( 1 )
+
+[node name="World" type="Spatial" parent="."]
+script = ExtResource( 2 )
+
+[node name="Player" type="KinematicBody" parent="."]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 4 )
+script = ExtResource( 3 )
+
+[node name="CollisionShape" type="CollisionShape" parent="Player"]
+transform = Transform( 1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.92, 0 )
+shape = SubResource( 1 )
+
+[node name="Head" type="Spatial" parent="Player"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0 )
+
+[node name="Camera" type="Camera" parent="Player/Head"]
+fov = 72.0
+far = 60.0
+
+[node name="InteractRay" type="RayCast" parent="Player/Head/Camera"]
+enabled = true
+cast_to = Vector3( 0, 0, -3.5 )
+
+[node name="CandleLight" type="SpotLight" parent="Player/Head"]
+light_color = Color( 1, 0.78, 0.45, 1 )
+light_energy = 1.5
+spot_range = 14.0
+spot_angle = 44.0
+
+[node name="PS2PostProcess" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="ScreenShader" type="ColorRect" parent="PS2PostProcess"]
+material = SubResource( 2 )
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="TopBar" type="Panel" parent="HUD"]
+anchor_right = 1.0
+margin_bottom = 58.0
+custom_styles/panel = SubResource( 3 )
+
+[node name="ObjectiveLabel" type="Label" parent="HUD/TopBar"]
+margin_left = 16.0
+margin_top = 8.0
+margin_right = 980.0
+margin_bottom = 26.0
+text = "OBJECTIVE: Walk through the nave to the altar."
+
+[node name="WaxLabel" type="Label" parent="HUD/TopBar"]
+margin_left = 16.0
+margin_top = 32.0
+margin_right = 980.0
+margin_bottom = 50.0
+custom_colors/font_color = Color( 0.85, 0.8, 0.65, 1 )
+text = "Candle Wax: 100%  |  Nuns Remaining: 5/5  |  [H] Guided Hint"
+
+[node name="ClockLabel" type="Label" parent="HUD/TopBar"]
+anchor_left = 1.0
+anchor_right = 1.0
+margin_left = -360.0
+margin_top = 8.0
+margin_right = -105.0
+margin_bottom = 28.0
+custom_colors/font_color = Color( 0.98, 0.85, 0.45, 1 )
+text = "☀  Prologue  —  MORNING"
+align = 2
+
+[node name="PauseHUDButton" type="Button" parent="HUD/TopBar"]
+anchor_left = 1.0
+anchor_right = 1.0
+margin_left = -92.0
+margin_top = 12.0
+margin_right = -12.0
+margin_bottom = 44.0
+text = "Menu (Esc)"
+
+[node name="ToastLabel" type="Label" parent="HUD"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = -280.0
+margin_top = -42.0
+margin_right = -16.0
+margin_bottom = -14.0
+custom_colors/font_color = Color( 0.95, 0.85, 0.45, 1 )
+align = 2
+
+[node name="Crosshair" type="ColorRect" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+margin_left = -2.0
+margin_top = -2.0
+margin_right = 2.0
+margin_bottom = 2.0
+mouse_filter = 2
+color = Color( 1, 0.9, 0.7, 0.8 )
+
+[node name="CenterPrompt" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+margin_left = -200.0
+margin_top = 24.0
+margin_right = 200.0
+margin_bottom = 48.0
+align = 1
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+layer = 9
+script = ExtResource( 7 )
+
+[node name="CutsceneManager" type="CanvasLayer" parent="."]
+script = ExtResource( 4 )
+
+[node name="PuzzleUI" type="CanvasLayer" parent="."]
+script = ExtResource( 5 )
+
+[node name="UnifiedSettings" type="CanvasLayer" parent="."]
+script = ExtResource( 8 )
+
+[node name="SaveLoadUI" type="CanvasLayer" parent="."]
+script = ExtResource( 9 )
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="WarningPanel" type="Panel" parent="MenuLayer"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/WarningPanel"]
+anchor_left = 0.2
+anchor_top = 0.25
+anchor_right = 0.8
+anchor_bottom = 0.75
+custom_constants/separation = 18
+
+[node name="Title" type="Label" parent="MenuLayer/WarningPanel/VBox"]
+margin_right = 614.0
+margin_bottom = 14.0
+custom_colors/font_color = Color( 0.9, 0.2, 0.2, 1 )
+text = "CONTENT WARNING"
+align = 1
+
+[node name="Body" type="Label" parent="MenuLayer/WarningPanel/VBox"]
+margin_top = 32.0
+margin_right = 614.0
+margin_bottom = 97.0
+text = "THE LAST VESPERS is a psychological horror game containing themes of graphic violence, cannibalism, religious trauma, and mental illness.
+
+Player discretion is advised."
+align = 1
+autowrap = true
+
+[node name="WarningAck" type="Button" parent="MenuLayer/WarningPanel/VBox"]
+margin_top = 115.0
+margin_right = 614.0
+margin_bottom = 145.0
+rect_min_size = Vector2( 0, 30 )
+text = "I Understand — Continue"
+
+[node name="TitlePanel" type="Panel" parent="MenuLayer"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+custom_styles/panel = SubResource( 4 )
+
+[node name="GameTitle" type="Label" parent="MenuLayer/TitlePanel"]
+anchor_left = 0.1
+anchor_top = 0.07
+anchor_right = 0.9
+anchor_bottom = 0.24
+custom_colors/font_color = Color( 0.92, 0.76, 0.46, 1 )
+custom_fonts/font = ExtResource( 10 )
+text = "THE LAST VESPERS"
+align = 1
+valign = 1
+
+[node name="MenuBox" type="Panel" parent="MenuLayer/TitlePanel"]
+anchor_left = 0.34
+anchor_top = 0.56
+anchor_right = 0.66
+anchor_bottom = 0.88
+custom_styles/panel = SubResource( 5 )
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/TitlePanel/MenuBox"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 14.0
+margin_top = 10.0
+margin_right = -14.0
+margin_bottom = -10.0
+custom_constants/separation = 4
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="MenuLayer/TitlePanel/MenuBox/VBox"]
+rect_min_size = Vector2( 0, 36 )
+custom_colors/font_color = Color( 0.92, 0.86, 0.72, 1 )
+custom_colors/font_color_hover = Color( 1, 0.85, 0.45, 1 )
+custom_fonts/font = ExtResource( 11 )
+custom_styles/hover = SubResource( 6 )
+custom_styles/pressed = SubResource( 6 )
+custom_styles/focus = SubResource( 6 )
+custom_styles/normal = SubResource( 6 )
+text = "Continue"
+
+[node name="StartButton" type="Button" parent="MenuLayer/TitlePanel/MenuBox/VBox"]
+rect_min_size = Vector2( 0, 36 )
+custom_colors/font_color = Color( 0.98, 0.88, 0.62, 1 )
+custom_colors/font_color_hover = Color( 1, 0.85, 0.45, 1 )
+custom_fonts/font = ExtResource( 11 )
+custom_styles/hover = SubResource( 6 )
+custom_styles/pressed = SubResource( 6 )
+custom_styles/focus = SubResource( 6 )
+custom_styles/normal = SubResource( 6 )
+text = "+  Begin Vespers  +"
+
+[node name="LoadMenuButton" type="Button" parent="MenuLayer/TitlePanel/MenuBox/VBox"]
+rect_min_size = Vector2( 0, 36 )
+custom_colors/font_color = Color( 0.92, 0.86, 0.72, 1 )
+custom_colors/font_color_hover = Color( 1, 0.85, 0.45, 1 )
+custom_fonts/font = ExtResource( 11 )
+custom_styles/hover = SubResource( 6 )
+custom_styles/pressed = SubResource( 6 )
+custom_styles/focus = SubResource( 6 )
+custom_styles/normal = SubResource( 6 )
+text = "Load Game"
+
+[node name="GraphicsButton" type="Button" parent="MenuLayer/TitlePanel/MenuBox/VBox"]
+rect_min_size = Vector2( 0, 36 )
+custom_colors/font_color = Color( 0.92, 0.86, 0.72, 1 )
+custom_colors/font_color_hover = Color( 1, 0.85, 0.45, 1 )
+custom_fonts/font = ExtResource( 11 )
+custom_styles/hover = SubResource( 6 )
+custom_styles/pressed = SubResource( 6 )
+custom_styles/focus = SubResource( 6 )
+custom_styles/normal = SubResource( 6 )
+text = "Settings"
+
+[node name="FooterLabel" type="Label" parent="MenuLayer/TitlePanel"]
+anchor_left = 0.2
+anchor_top = 0.92
+anchor_right = 0.8
+anchor_bottom = 0.98
+custom_colors/font_color = Color( 0.68, 0.64, 0.58, 0.85 )
+text = "THE LAST VESPERS — GODOT 3.5"
+align = 1
+
+[node name="CornerToggles" type="VBoxContainer" parent="MenuLayer/TitlePanel"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+margin_left = 14.0
+margin_top = -58.0
+margin_right = 260.0
+margin_bottom = -8.0
+
+[node name="GuidedToggle" type="CheckBox" parent="MenuLayer/TitlePanel/CornerToggles"]
+pressed = true
+text = "Guided Cutscene Assist"
+
+[node name="TouchToggle" type="CheckBox" parent="MenuLayer/TitlePanel/CornerToggles"]
+text = "Touch Controls"
+
+[node name="DifficultyPanel" type="Panel" parent="MenuLayer"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/DifficultyPanel"]
+anchor_left = 0.25
+anchor_top = 0.20
+anchor_right = 0.75
+anchor_bottom = 0.80
+custom_constants/separation = 14
+
+[node name="DiffTitle" type="Label" parent="MenuLayer/DifficultyPanel/VBox"]
+custom_colors/font_color = Color( 0.95, 0.82, 0.65, 1 )
+text = "SELECT DIFFICULTY"
+align = 1
+
+[node name="DiffEasy" type="Button" parent="MenuLayer/DifficultyPanel/VBox"]
+rect_min_size = Vector2( 0, 44 )
+text = "Story / Easy (5.5m Sight, Forgiving Stealth)"
+
+[node name="DiffNormal" type="Button" parent="MenuLayer/DifficultyPanel/VBox"]
+rect_min_size = Vector2( 0, 44 )
+text = "Normal — PC Standard (7m Sight, Balanced)"
+
+[node name="DiffNightmare" type="Button" parent="MenuLayer/DifficultyPanel/VBox"]
+rect_min_size = Vector2( 0, 44 )
+text = "Nightmare (8.5m Sight, Fast Hunter & Sensitive Hearing)"
+
+[node name="DiffBack" type="Button" parent="MenuLayer/DifficultyPanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Back"
+
+[node name="PausePanel" type="Panel" parent="MenuLayer"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/PausePanel"]
+anchor_left = 0.28
+anchor_top = 0.18
+anchor_right = 0.72
+anchor_bottom = 0.82
+custom_constants/separation = 12
+
+[node name="PauseTitle" type="Label" parent="MenuLayer/PausePanel/VBox"]
+margin_right = 450.0
+margin_bottom = 14.0
+custom_colors/font_color = Color( 0.95, 0.82, 0.65, 1 )
+text = "PAUSED"
+align = 1
+
+[node name="ResumeButton" type="Button" parent="MenuLayer/PausePanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Resume"
+
+[node name="QuickSaveButton" type="Button" parent="MenuLayer/PausePanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Quick Save (Slot 1)"
+
+[node name="PauseSaveLoad" type="Button" parent="MenuLayer/PausePanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Save / Load Game"
+
+[node name="PauseLoadCheckpoint" type="Button" parent="MenuLayer/PausePanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Load Latest Checkpoint"
+
+[node name="PauseGraphics" type="Button" parent="MenuLayer/PausePanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Settings"
+
+[node name="PauseTitleBtn" type="Button" parent="MenuLayer/PausePanel/VBox"]
+rect_min_size = Vector2( 0, 36 )
+text = "Return to Title"
+
+[node name="EndPanel" type="Panel" parent="MenuLayer"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/EndPanel"]
+anchor_left = 0.25
+anchor_top = 0.35
+anchor_right = 0.75
+anchor_bottom = 0.65
+custom_constants/separation = 16
+
+[node name="EndTitle" type="Label" parent="MenuLayer/EndPanel/VBox"]
+margin_right = 512.0
+margin_bottom = 14.0
+custom_colors/font_color = Color( 0.9, 0.2, 0.2, 1 )
+text = "THE LAST VESPERS — END"
+align = 1
+
+[node name="EndSub" type="Label" parent="MenuLayer/EndPanel/VBox"]
+margin_top = 30.0
+margin_right = 512.0
+margin_bottom = 44.0
+text = "All five sisters have been offered. Thank you for playing."
+align = 1
+
+[node name="RestartButton" type="Button" parent="MenuLayer/EndPanel/VBox"]
+margin_top = 60.0
+margin_right = 512.0
+margin_bottom = 100.0
+rect_min_size = Vector2( 0, 40 )
+text = "Return to Title"
+
+[connection signal="pressed" from="MenuLayer/WarningPanel/VBox/WarningAck" to="." method="_on_WarningAck_pressed"]
+[connection signal="toggled" from="MenuLayer/TitlePanel/CornerToggles/GuidedToggle" to="." method="_on_GuidedToggle_toggled"]
+[connection signal="toggled" from="MenuLayer/TitlePanel/CornerToggles/TouchToggle" to="." method="_on_TouchToggle_toggled"]
+[connection signal="pressed" from="MenuLayer/TitlePanel/MenuBox/VBox/StartButton" to="." method="_on_StartButton_pressed"]
+[connection signal="pressed" from="MenuLayer/TitlePanel/MenuBox/VBox/GraphicsButton" to="." method="_on_SettingsButton_pressed"]
+[connection signal="pressed" from="MenuLayer/EndPanel/VBox/RestartButton" to="." method="_on_RestartButton_pressed"]
+
+[connection signal="pressed" from="HUD/TopBar/PauseHUDButton" to="." method="_on_PauseHUDButton_pressed"]
+[connection signal="pressed" from="MenuLayer/TitlePanel/MenuBox/VBox/ContinueButton" to="." method="_on_ContinueButton_pressed"]
+[connection signal="pressed" from="MenuLayer/TitlePanel/MenuBox/VBox/LoadMenuButton" to="." method="_on_LoadMenuButton_pressed"]
+[connection signal="pressed" from="MenuLayer/PausePanel/VBox/ResumeButton" to="." method="_on_ResumeButton_pressed"]
+[connection signal="pressed" from="MenuLayer/PausePanel/VBox/QuickSaveButton" to="." method="_on_QuickSaveButton_pressed"]
+[connection signal="pressed" from="MenuLayer/PausePanel/VBox/PauseSaveLoad" to="." method="_on_PauseSaveLoad_pressed"]
+[connection signal="pressed" from="MenuLayer/PausePanel/VBox/PauseLoadCheckpoint" to="." method="_on_PauseLoadCheckpoint_pressed"]
+[connection signal="pressed" from="MenuLayer/PausePanel/VBox/PauseGraphics" to="." method="_on_PauseSettings_pressed"]
+[connection signal="pressed" from="MenuLayer/PausePanel/VBox/PauseTitleBtn" to="." method="_on_PauseTitle_pressed"]
+[connection signal="pressed" from="MenuLayer/DifficultyPanel/VBox/DiffEasy" to="." method="_on_DiffEasy_pressed"]
+[connection signal="pressed" from="MenuLayer/DifficultyPanel/VBox/DiffNormal" to="." method="_on_DiffNormal_pressed"]
+[connection signal="pressed" from="MenuLayer/DifficultyPanel/VBox/DiffNightmare" to="." method="_on_DiffNightmare_pressed"]
+[connection signal="pressed" from="MenuLayer/DifficultyPanel/VBox/DiffBack" to="." method="_on_DiffBack_pressed"]
