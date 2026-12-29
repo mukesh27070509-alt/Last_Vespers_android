@@ -1,0 +1,104 @@
+name: Build Android APK (Godot 3.5)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 3.5.3
+  GODOT_CHANNEL: stable
+  EXPORT_NAME: Android
+  APK_OUTPUT: build/TheLastVespers.apk
+
+jobs:
+  export-android:
+    name: Export Godot 3.5 Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 11 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Cache Godot binary and export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/godot
+            ~/.local/share/godot/templates
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}-android
+
+      - name: Download Godot 3.5.3 headless & export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "${{ runner.temp }}/godot"
+          mkdir -p ~/.local/share/godot/templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_CHANNEL }}
+
+          curl -fsSL -o "${{ runner.temp }}/godot_headless.zip" \
+            "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}_linux_headless.64.zip"
+          unzip -q "${{ runner.temp }}/godot_headless.zip" -d "${{ runner.temp }}/godot"
+          mv "${{ runner.temp }}/godot/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}_linux_headless.64" "${{ runner.temp }}/godot/godot"
+          chmod +x "${{ runner.temp }}/godot/godot"
+
+          curl -fsSL -o "${{ runner.temp }}/templates.tpz" \
+            "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}/Godot_v${{ env.GODOT_VERSION }}-${{ env.GODOT_CHANNEL }}_export_templates.tpz"
+          unzip -q "${{ runner.temp }}/templates.tpz" -d "${{ runner.temp }}/tpz_extract"
+          mv "${{ runner.temp }}/tpz_extract/templates/"* ~/.local/share/godot/templates/${{ env.GODOT_VERSION }}.${{ env.GODOT_CHANNEL }}/
+
+          rm -rf "${{ runner.temp }}/godot_headless.zip" "${{ runner.temp }}/templates.tpz" "${{ runner.temp }}/tpz_extract"
+
+      - name: Generate debug keystore (if not already present)
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Configure Godot Android editor settings
+        run: |
+          mkdir -p ~/.config/godot
+          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          cat <<EOF > ~/.config/godot/editor_settings-3.tres
+          [gd_resource type="EditorSettings" format=2]
+
+          [resource]
+          export/android/android_sdk_path = "${SDK_PATH}"
+          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Locate project.godot & export APK
+        run: |
+          PROJECT_DIR="."
+          if [ ! -f "project.godot" ] && [ -f "TheLastVespers/project.godot" ]; then
+            PROJECT_DIR="TheLastVespers"
+          fi
+          mkdir -p "${PROJECT_DIR}/build"
+          "${{ runner.temp }}/godot/godot" --path "${PROJECT_DIR}" --headless --export-debug "${{ env.EXPORT_NAME }}" "${{ env.APK_OUTPUT }}"
+          ls -lh "${PROJECT_DIR}/${{ env.APK_OUTPUT }}"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheLastVespers-Android-APK
+          path: |
+            build/TheLastVespers.apk
+            TheLastVespers/build/TheLastVespers.apk
+          if-no-files-found: error
+          retention-days: 30
